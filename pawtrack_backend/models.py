@@ -33,7 +33,6 @@ class Perro(Base):
     dueno_id = Column(Integer, ForeignKey('usuarios.id'))
     dueno = relationship("Usuario", back_populates="perros")
 
-# --- Agrega esto a tu clase Perro existente ---
 # paseos = relationship("Paseo", back_populates="perro")
 
 class Paseo(Base):

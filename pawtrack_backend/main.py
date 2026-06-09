@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles # Importación nueva
+from fastapi.staticfiles import StaticFiles 
 import models
 from database import engine
 from routers import usuarios, perros, paseos

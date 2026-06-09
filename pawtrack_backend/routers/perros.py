@@ -20,8 +20,8 @@ def get_db():
 
 @router.post("/{dueno_id}", response_model=schemas.PerroResponse)
 def registrar_perro(dueno_id: int, perro: schemas.PerroCreate, db: Session = Depends(get_db)):
-    # Aquí podríamos agregar una validación para revisar si el dueño existe primero, 
-    # pero para mantener el MVP ágil, pasamos directo a la creación.
+     
+    
     return crud.crear_perro(db=db, perro=perro, dueno_id=dueno_id)
 
 @router.get("/{dueno_id}", response_model=List[schemas.PerroResponse])

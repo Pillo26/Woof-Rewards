@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import List # Asegúrate de tener esta importación arriba
+from typing import List 
 import crud, schemas
 from database import SessionLocal
 

@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 import models, schemas
 import datetime
-from utils.gps_calc import calcular_distancia # Importamos nuestra fórmula matemática
+from utils.gps_calc import calcular_distancia 
 
 def get_usuario_por_correo(db: Session, correo: str):
     """Busca un usuario por su correo para evitar duplicados."""
@@ -23,7 +23,6 @@ def crear_usuario(db: Session, usuario: schemas.UsuarioCreate):
     db.refresh(db_usuario)
     return db_usuario
 
-# Agrega esto al final de tu crud.py
 
 def crear_perro(db: Session, perro: schemas.PerroCreate, dueno_id: int):
     """Registra un nuevo perro vinculado a un dueño."""
