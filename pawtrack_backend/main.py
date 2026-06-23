@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles 
 import models
 from database import engine
-from routers import usuarios, perros, paseos
+from routers import usuarios, perros, paseos, organizacion 
 import os
 
 # Aseguramos que la carpeta estática exista al arrancar
@@ -22,6 +22,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(usuarios.router)
 app.include_router(perros.router)
 app.include_router(paseos.router)
+app.include_router(organizacion.router)
 
 @app.get("/")
 def root():

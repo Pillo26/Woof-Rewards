@@ -59,3 +59,26 @@ class Coordenada(Base):
     
     paseo_id = Column(Integer, ForeignKey('paseos.id'))
     paseo = relationship("Paseo", back_populates="coordenadas")
+
+class Recordatorio(Base):
+    __tablename__ = "recordatorios"
+
+    id = Column(Integer, primary_key=True, index=True)
+    perro_id = Column(Integer, ForeignKey("perros.id", ondelete="CASCADE"))
+    tipo = Column(String)  # "vacuna", "paseo", "alimentacion", "veterinario"
+    titulo = Column(String)
+    descripcion = Column(String, nullable=True)
+    fecha_hora = Column(DateTime)
+    completado = Column(Boolean, default=False)
+
+    perro = relationship("Perro", back_populates="recordatorios")
+
+class RutaFavorita(Base):
+    __tablename__ = "rutas_favoritas"
+
+    id = Column(Integer, primary_key=True, index=True)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id", ondelete="CASCADE"))
+    nombre = Column(String)  # Ej. "Ruta Parque Central"
+    descripcion = Column(String, nullable=True)
+    # Aquí puedes guardar un string JSON con las coordenadas clave o enlazar a un paseo_id
+    paseo_origen_id = Column(Integer, ForeignKey("paseos.id"), nullable=True)

@@ -69,3 +69,42 @@ class PaseoResponse(PaseoBase):
 
     class Config:
         from_attributes = True
+
+class RecordatorioBase(BaseModel):
+    tipo: str
+    titulo: str
+    descripcion: Optional[str] = None
+    fecha_hora: datetime
+
+class RecordatorioCreate(RecordatorioBase):
+    pass
+
+class RecordatorioResponse(RecordatorioBase):
+    id: int
+    perro_id: int
+    completado: bool
+
+    class Config:
+        from_attributes = True
+
+class RutaFavoritaCreate(BaseModel):
+    nombre: str
+    descripcion: Optional[str] = None
+    paseo_origen_id: Optional[int] = None
+
+class CalendarioSincroResponse(BaseModel):
+    title: str
+    description: str
+    startDate: datetime
+    allDay: bool
+
+    class Config:
+        from_attributes = True
+
+# En pawtrack_backend/schemas.py
+
+class PaseoCreate(BaseModel):
+    perro_id: int
+    
+    responsable_nombre: Optional[str] = "Dueño"  # HU-09: Nombre del roomie o paseador
+    registrado_por_tercero: Optional[bool] = False # HU-09: Flag operativa

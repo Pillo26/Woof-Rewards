@@ -43,3 +43,21 @@ def obtener_historial_de_paseos(perro_id: int, db: Session = Depends(get_db)):
     """
     historial = crud.get_historial_paseos_perro(db=db, perro_id=perro_id)
     return historial
+
+@router.post("/rutas-favoritas", response_model=schemas.RutaFavoritaResponse)
+def guardar_ruta_favorita(ruta: schemas.RutaFavoritaCreate, db: Session = Depends(get_db)):
+    return crud.create_ruta_favorita(db=db, ruta=ruta)
+
+@router.get("/rutas-favoritas/{ruta_id}/coordenadas")
+def obtener_coordenadas_de_ruta(ruta_id: int, db: Session = Depends(get_db)):
+    """
+    HU-08: Recupera el set de coordenadas secuenciales de una ruta favorita 
+    para que el frontend pueda renderizar el trazado histórico en el mapa.
+    """
+    ruta = db.query(models.RutaFavorita).filter(models.RutaFavorita.id == ruta_id).first()
+    if not ruta:
+        raise HTTPException(status_code=404, detail="Ruta favorita no encontrada")
+    
+    # Si guardaste las coordenadas en una tabla relacional vinculada al paseo_id:
+    coordenadas = db.query(models.Coordenada).filter(models.Coordenada.paseo_id == ruta.paseo_origen_id).all()
+    return coordenadas

@@ -102,3 +102,84 @@ def actualizar_foto_perro(db: Session, perro_id: int, foto_url: str):
         db.commit()
         db.refresh(db_perro)
     return db_perro
+
+# ==========================================
+#  HU-06 Y HU-07: RECORDATORIOS Y CALENDARIO
+# ==========================================
+
+def create_perro_recordatorio(db: Session, recordatorio: schemas.RecordatorioCreate, perro_id: int):
+    """
+    Crea un recordatorio específico para una mascota (vacunas, paseos, comida, etc.).
+    """
+    db_recordatorio = models.Recordatorio(
+        **recordatorio.model_dump(),
+        perro_id=perro_id,
+        completado=False
+    )
+    db.add(db_recordatorio)
+    db.commit()
+    db.refresh(db_recordatorio)
+    return db_recordatorio
+
+def get_recordatorios_by_perro(db: Session, perro_id: int):
+    """
+    Recupera la agenda completa de la mascota ordenada cronológicamente.
+    Soporta la vista semanal/mensual del calendario en el Frontend.
+    """
+    return db.query(models.Recordatorio)\
+             .filter(models.Recordatorio.perro_id == perro_id)\
+             .order_by(models.Recordatorio.fecha_hora.asc())\
+             .all()
+
+# ==========================================
+#  HU-08: RUTAS FAVORITAS
+# ==========================================
+
+def create_ruta_favorita(db: Session, ruta: schemas.RutaFavoritaCreate, usuario_id: int):
+    """
+    Guarda una ruta frecuente a partir de un paseo previo exitoso.
+    """
+    db_ruta = models.RutaFavorita(
+        nombre=ruta.nombre,
+        descripcion=ruta.descripcion,
+        paseo_origen_id=ruta.paseo_origen_id,
+        usuario_id=usuario_id
+    )
+    db.add(db_ruta)
+    db.commit()
+    db.refresh(db_ruta)
+    return db_ruta
+
+def get_rutas_favoritas_by_usuario(db: Session, usuario_id: int):
+    return db.query(models.RutaFavorita).filter(models.RutaFavorita.usuario_id == usuario_id).all()
+
+# ==========================================
+# HU-09: MODO PASEADOR
+# ==========================================
+
+def registrar_paseo_completo(
+    db: Session, 
+    perro_id: int, 
+    usuario_id: int, 
+    distancia: float, 
+    duracion: int, 
+    responsable: str = "Dueño", 
+    es_tercero: bool = False
+):
+    """
+    Inserta un paseo finalizado. Modificado para soportar el Modo Paseador
+    almacenando quién ejecutó físicamente la actividad.
+    """
+    db_paseo = models.Paseo(
+        perro_id=perro_id,
+        usuario_id=usuario_id,
+        distancia_metros=distancia,
+        duracion_segundos=duracion,
+        fecha_creacion=datetime.utcnow(),
+        responsable_nombre=responsable,          # Nombre de quien paseó
+        registrado_por_tercero=es_tercero       # True si fue el paseador o roomie
+    )
+    db.add(db_paseo)
+    db.commit()
+    db.refresh(db_paseo)
+    return db_paseo
