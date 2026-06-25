@@ -103,8 +103,65 @@ def actualizar_foto_perro(db: Session, perro_id: int, foto_url: str):
         db.refresh(db_perro)
     return db_perro
 
-# ==========================================
-#  HU-06 Y HU-07: RECORDATORIOS Y CALENDARIO
+
+# HU-06: Computación Analítica de Rendimiento Físico
+def get_estadisticas_perro(db: Session, perro_id: int) -> schemas.EstadisticasResponse:
+    ahora = datetime.utcnow()
+    hace_7_dias = ahora - timedelta(days=7)
+    hace_30_dias = ahora - timedelta(days=30)
+    
+    paseos_30 = db.query(models.Paseo).filter(
+        models.Paseo.perro_id == perro_id,
+        models.Paseo.fecha_creacion >= hace_30_dias
+    ).all()
+    
+    dist_sem = sum(p.distancia_metros for p in paseos_30 if p.fecha_creacion >= hace_7_dias) / 1000.0
+    dist_mes = sum(p.distancia_metros for p in paseos_30) / 1000.0
+    duracion_total = sum(p.duracion_segundos for p in paseos_30) / 60.0
+    
+    # Promedio diario basado en los días activos registrados
+    promedio_diario = (duracion_total / len(paseos_30)) if paseos_30 else 0.0
+    
+    return schemas.EstadisticasResponse(
+        distancia_semanal_km=round(dist_sem, 2),
+        distancia_mensual_km=round(dist_mes, 2),
+        duracion_total_min=round(duracion_total, 2),
+        promedio_diario_min=round(promedio_diario, 2)
+    )
+
+# HU-07: Lógica de Metas Colectivas
+def create_meta_ejercicio(db: Session, meta: schemas.MetaEjercicioCreate, perro_id: int):
+    # Desactivar metas viejas para mantener consistencia
+    db.query(models.MetaEjercicio).filter(models.MetaEjercicio.perro_id == perro_id).update({"activa": False})
+    
+    db_meta = models.MetaEjercicio(**meta.model_dump(), perro_id=perro_id, activa=True)
+    db.add(db_meta)
+    db.commit()
+    db.refresh(db_meta)
+    return db_meta
+
+# HU-08: Gestión Médica Veterinaria
+def create_registro_medico(db: Session, registro: schemas.RegistroMedicoCreate, perro_id: int):
+    db_registro = models.RegistroMedico(**registro.model_dump(), perro_id=perro_id)
+    db.add(db_registro)
+    db.commit()
+    db.refresh(db_registro)
+    return db_registro
+
+def get_historial_medico(db: Session, perro_id: int):
+    return db.query(models.RegistroMedico).filter(models.RegistroMedico.perro_id == perro_id).order_by(models.RegistroMedico.fecha_evento.desc()).all()
+
+# HU-09: CRUD de Recordatorios
+def create_recordatorio(db: Session, recordatorio: schemas.RecordatorioCreate, perro_id: int):
+    db_rec = models.Recordatorio(**recordatorio.model_dump(), perro_id=perro_id)
+    db.add(db_rec)
+    db.commit()
+    db.refresh(db_rec)
+    return db_rec
+
+
+
+# =====
 # ==========================================
 
 def create_perro_recordatorio(db: Session, recordatorio: schemas.RecordatorioCreate, perro_id: int):
@@ -132,7 +189,7 @@ def get_recordatorios_by_perro(db: Session, perro_id: int):
              .all()
 
 # ==========================================
-#  HU-08: RUTAS FAVORITAS
+# 
 # ==========================================
 
 def create_ruta_favorita(db: Session, ruta: schemas.RutaFavoritaCreate, usuario_id: int):
@@ -154,7 +211,7 @@ def get_rutas_favoritas_by_usuario(db: Session, usuario_id: int):
     return db.query(models.RutaFavorita).filter(models.RutaFavorita.usuario_id == usuario_id).all()
 
 # ==========================================
-# HU-09: MODO PASEADOR
+
 # ==========================================
 
 def registrar_paseo_completo(

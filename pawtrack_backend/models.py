@@ -82,3 +82,40 @@ class RutaFavorita(Base):
     descripcion = Column(String, nullable=True)
     # Aquí puedes guardar un string JSON con las coordenadas clave o enlazar a un paseo_id
     paseo_origen_id = Column(Integer, ForeignKey("paseos.id"), nullable=True)
+
+class MetaEjercicio(Base):
+    __tablename__ = "metas_ejercicio"
+
+    id = Column(Integer, primary_key=True, index=True)
+    perro_id = Column(Integer, ForeignKey("perros.id", ondelete="CASCADE"))
+    distancia_semanal_km = Column(Float, nullable=False)
+    tiempo_paseo_semanal_min = Column(Float, nullable=False)
+    fecha_creacion = Column(DateTime, default=datetime.utcnow)
+    activa = Column(Boolean, default=True)
+
+    perro = relationship("Perro", back_populates="metas")
+
+class RegistroMedico(Base):
+    __tablename__ = "registros_medicos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    perro_id = Column(Integer, ForeignKey("perros.id", ondelete="CASCADE"))
+    tipo_registro = Column(String, nullable=False)  # "vacuna_aplicada", "vacuna_proxima", "observacion_medica"
+    titulo = Column(String, nullable=False)          # Ej: "Quintuple Canina" o "Control de peso"
+    detalles = Column(String, nullable=True)
+    fecha_evento = Column(DateTime, nullable=False)   # Cuándo se aplicó o cuándo le toca
+    fecha_registro = Column(DateTime, default=datetime.utcnow)
+
+    perro = relationship("Perro", back_populates="historial_medico")
+
+class Recordatorio(Base):
+    __tablename__ = "recordatorios"
+
+    id = Column(Integer, primary_key=True, index=True)
+    perro_id = Column(Integer, ForeignKey("perros.id", ondelete="CASCADE"))
+    registro_medico_id = Column(Integer, ForeignKey("registros_medicos.id", ondelete="SET NULL"), nullable=True)
+    titulo = Column(String, nullable=False)
+    fecha_notificacion = Column(DateTime, nullable=False)
+    enviado = Column(Boolean, default=False)
+
+    perro = relationship("Perro", back_populates="recordatorios")

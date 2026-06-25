@@ -108,3 +108,59 @@ class PaseoCreate(BaseModel):
     
     responsable_nombre: Optional[str] = "Dueño"  # HU-09: Nombre del roomie o paseador
     registrado_por_tercero: Optional[bool] = False # HU-09: Flag operativa
+
+# --- HU-06: Esquema para envío de Estadísticas Analíticas ---
+class EstadisticasResponse(BaseModel):
+    distancia_semanal_km: float
+    distancia_mensual_km: float
+    duracion_total_min: float
+    promedio_diario_min: float
+
+# --- HU-07: Metas Personalizadas ---
+class MetaEjercicioCreate(BaseModel):
+    distancia_semanal_km: float
+    tiempo_paseo_semanal_min: float
+
+class MetaEjercicioResponse(MetaEjercicioCreate):
+    id: int
+    perro_id: int
+    porcentaje_avance_distancia: float
+    porcentaje_avance_tiempo: float
+    meta_alcanzada: bool
+
+    class Config:
+        from_attributes = True
+
+# --- HU-08: Registro Médico ---
+class RegistroMedicoCreate(BaseModel):
+    tipo_registro: str
+    titulo: str
+    detalles: Optional[str] = None
+    fecha_evento: datetime
+
+class RegistroMedicoResponse(RegistroMedicoCreate):
+    id: int
+    perro_id: int
+
+    class Config:
+        from_attributes = True
+
+# --- HU-09: Notificaciones y Recordatorios ---
+class RecordatorioCreate(BaseModel):
+    titulo: str
+    fecha_notificacion: datetime
+    registro_medico_id: Optional[int] = None
+
+class RecordatorioResponse(RecordatorioCreate):
+    id: int
+    perro_id: int
+    enviado: bool
+
+    class Config:
+        from_attributes = True
+
+# --- HU-10: Componente Motivacional ---
+class FinPaseoResponse(BaseModel):
+    paseo_id: int
+    mensaje_motivacional: str
+    meta_notificacion: Optional[str] = None

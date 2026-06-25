@@ -23,6 +23,7 @@ app.include_router(usuarios.router)
 app.include_router(perros.router)
 app.include_router(paseos.router)
 app.include_router(organizacion.router)
+app.include_router(salud_metas.router)
 
 @app.get("/")
 def root():
